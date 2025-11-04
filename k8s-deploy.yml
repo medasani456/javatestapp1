@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: mavenwebappdeployment
 spec:
+  # The strategy is set to Recreate, which might cause momentary downtime.
+  # For local testing, this is fine. For production, RollingUpdate is preferred.
   replicas: 2
   strategy: 
     type: Recreate
@@ -18,9 +20,10 @@ spec:
     spec: 
       containers:
       - name: mavenwebappcontainer
-        # Placeholder tag, which will be overwritten by Jenkins using the set image command
-        image: ashokit/mavenwebapp:latest 
-        # Keep IfNotPresent since the image is loaded locally by 'kind load'
+        # Use a placeholder tag. The Jenkins pipeline will override this
+        # using 'kubectl set image' to the unique build tag.
+        image: ashokit/mavenwebapp:placeholder 
+        # Crucial for kind, as the image is locally present on the node
         imagePullPolicy: IfNotPresent 
         ports:
         - containerPort: 8080
@@ -30,10 +33,8 @@ kind: Service
 metadata:
   name: mavenwebappsvc
 spec:
-  # --- CHANGE MADE HERE ---
-  # 'ClusterIP' is the default and makes the service only reachable from inside the cluster.
+  # ClusterIP is correct for internal, local testing on kind.
   type: ClusterIP 
-  # --- END OF CHANGE ---
   selector:
     app: mavenwebapp
   ports:
