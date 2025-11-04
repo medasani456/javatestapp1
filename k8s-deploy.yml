@@ -1,0 +1,42 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mavenwebappdeployment
+spec:
+  replicas: 2
+  strategy: 
+    type: Recreate
+  selector: 
+    matchLabels: 
+      app: mavenwebapp
+  template:
+    metadata:
+      name: mavenwebapppod
+      labels:
+        app: mavenwebapp      
+    spec: 
+      containers:
+      - name: mavenwebappcontainer
+        # Placeholder tag, which will be overwritten by Jenkins using the set image command
+        image: ashokit/mavenwebapp:latest 
+        # Keep IfNotPresent since the image is loaded locally by 'kind load'
+        imagePullPolicy: IfNotPresent 
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mavenwebappsvc
+spec:
+  # --- CHANGE MADE HERE ---
+  # 'ClusterIP' is the default and makes the service only reachable from inside the cluster.
+  type: ClusterIP 
+  # --- END OF CHANGE ---
+  selector:
+    app: mavenwebapp
+  ports:
+    - port: 80
+      targetPort: 8080
+...
